@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter with Login</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.pexels.com/photos/30572289/pexels-photo-30572289.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            transition: all 0.5s ease;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4, #fad0c4, #a1c4fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            margin-bottom: 20px;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 450px;
+            margin: 0 auto;
+            transition: all 0.5s ease;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4, #fad0c4, #a1c4fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+        }
+        
+        input {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.5);
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: block;
+            width: 100%;
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #e0e0e0;
+        }
+        
+        .toggle-form a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+        
+        .demo-accounts {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .demo-accounts h3 {
+            margin-bottom: 10px;
+            color: #f1c40f;
+        }
+        
+        .demo-account {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .demo-account:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        /* Converter Styles */
+        .converter-container {
+            display: none;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .converter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .user-email {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .converter-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #fff;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 10px;
+        }
+        
+        .currency-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .currency-row > div {
+            flex: 1;
+        }
+        
+        .swap-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .swap-btn:hover {
+            background-color: #2980b9;
+            transform: rotate(180deg);
+        }
+        
+        .result-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+        
+        .result-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+        
+        .result-text {
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+        
+        .convert-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .convert-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .graph-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-top: 30px;
+        }
+        
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .time-periods {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .time-period {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-period.active {
+            background: #3498db;
+        }
+        
+        .graph-placeholder {
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .success-message {
+            color: #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .converter-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-section {
+                flex-direction: column;
+            }
+            
+            .user-info {
+                text-align: center;
+            }
+            
+            .currency-row {
+                flex-direction: column;
+            }
+            
+            .graph-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .time-periods {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Container -->
+    <div class="login-container" id="login-container">
+        <div class="logo">
+            <i class="fas fa-exchange-alt"></i>
+        </div>
+        <h1>Global Currency Converter</h1>
+        <p class="subtitle">Please login to access the currency converter</p>
+        
+        <div class="login-form" id="login-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <div class="error-message" id="login-error">Invalid email or password. Please try again.</div>
+            <button class="btn login-btn" id="login-btn">Login</button>
+            <div class="toggle-form">
+                New user? <a href="#" id="show-register">Create an account</a>
+            </div>
+        </div>
+        
+        <div class="login-form hidden" id="register-form">
+            <div class="form-group">
+                <label for="fullname">Full Name</label>
+                <input type="text" id="fullname" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email Address</label>
+                <input type="email" id="reg-email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Password</label>
+                <input type="password" id="reg-password" placeholder="Create a password (min. 6 characters)">
+            </div>
+            <div class="form-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input type="password" id="confirm-password" placeholder="Confirm your password">
+            </div>
+            <div class="error-message" id="register-error">Please fill all fields correctly. Passwords must match and be at least 6 characters.</div>
+            <div class="success-message" id="register-success">Account created successfully! You can now login.</div>
+            <button class="btn login-btn" id="register-btn">Create Account</button>
+            <div class="toggle-form">
+                Already have an account? <a href="#" id="show-login">Sign in</a>
+            </div>
+        </div>
+        
+        <div class="demo-accounts">
+            <h3><i class="fas fa-key"></i> Demo Accounts</h3>
+            <div class="demo-account">
+                <span>user@example.com</span>
+                <span>password: demo123</span>
+            </div>
+            <div class="demo-account">
+                <span>test@test.com</span>
+                <span>password: test123</span>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Currency Converter &copy; 2023 | Secure Login Required</p>
+        </footer>
+    </div>
+
+    <!-- Converter Container -->
+    <div class="container converter-container" id="converter-container">
+        <div class="converter-header">
+            <div class="logo-section">
+                <div class="logo">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <h1>Global Currency Converter</h1>
+            </div>
+            
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-name" id="user-name">User Name</div>
+                    <div class="user-email" id="user-email">user@example.com</div>
+                </div>
+                <div class="user-avatar" id="user-avatar">JD</div>
+                <button class="logout-btn" id="logout-btn">Logout</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="converter-section">
+                <h2 class="section-title">Currency Converter</h2>
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" placeholder="Enter amount" value="100" min="0" step="0.01">
+                </div>
+                
+                <div class="currency-row">
+                    <div class="form-group">
+                        <label for="from-currency">From</label>
+                        <select id="from-currency">
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <button class="swap-btn" id="swap-btn">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                    
+                    <div class="form-group">
+                        <label for="to-currency">To</label>
+                        <select id="to-currency">
+                            <!-- Options will be populated by JavaScript -->
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="convert-btn" id="convert-btn">Convert Currency</button>
+                
+                <div class="result-section">
+                    <p class="result-text">Conversion Result</p>
+                    <div class="result-amount" id="result">0.00</div>
+                    <p class="result-text" id="conversion-text">1 USD = 0.00 EUR</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="graph-container">
+            <div class="graph-header">
+                <h2 class="section-title">Exchange Rate History</h2>
+                <div class="time-periods">
+                    <div class="time-period active" data-period="7d">1 Week</div>
+                    <div class="time-period" data-period="1m">1 Month</div>
+                    <div class="time-period" data-period="3m">3 Months</div>
+                    <div class="time-period" data-period="1y">1 Year</div>
+                </div>
+            </div>
+            <div class="graph-placeholder">
+                <canvas id="exchangeRateChart"></canvas>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Currency Converter &copy; 2023 | Exchange rates are for reference only</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sample currency data with exchange rates
+        const currencies = [
+            { code: "USD", name: "United States Dollar", rate: 1, flag: "🇺🇸" },
+            { code: "EUR", name: "Euro", rate: 0.85, flag: "🇪🇺" },
+            { code: "GBP", name: "British Pound", rate: 0.73, flag: "🇬🇧" },
+            { code: "JPY", name: "Japanese Yen", rate: 110.25, flag: "🇯🇵" },
+            { code: "CAD", name: "Canadian Dollar", rate: 1.25, flag: "🇨🇦" },
+            { code: "AUD", name: "Australian Dollar", rate: 1.35, flag: "🇦🇺" },
+            { code: "CHF", name: "Swiss Franc", rate: 0.92, flag: "🇨🇭" },
+            { code: "CNY", name: "Chinese Yuan", rate: 6.45, flag: "🇨🇳" },
+            { code: "INR", name: "Indian Rupee", rate: 89.9, flag: "🇮🇳" },
+            { code: "MXN", name: "Mexican Peso", rate: 20.15, flag: "🇲🇽" },
+            { code: "BRL", name: "Brazilian Real", rate: 5.25, flag: "🇧🇷" },
+            { code: "RUB", name: "Russian Ruble", rate: 73.8, flag: "🇷🇺" },
+            { code: "KRW", name: "South Korean Won", rate: 1175.5, flag: "🇰🇷" },
+            { code: "SGD", name: "Singapore Dollar", rate: 1.35, flag: "🇸🇬" },
+            { code: "NZD", name: "New Zealand Dollar", rate: 1.42, flag: "🇳🇿" },
+            { code: "TRY", name: "Turkish Lira", rate: 8.65, flag: "🇹🇷" },
+            { code: "ZAR", name: "South African Rand", rate: 14.7, flag: "🇿🇦" },
+            { code: "SEK", name: "Swedish Krona", rate: 8.55, flag: "🇸🇪" },
+            { code: "NOK", name: "Norwegian Krone", rate: 8.75, flag: "🇳🇴" },
+            { code: "DKK", name: "Danish Krone", rate: 6.35, flag: "🇩🇰" }
+        ];
+
+        // DOM elements
+        const loginContainer = document.getElementById('login-container');
+        const converterContainer = document.getElementById('converter-container');
+        
+        // Login elements
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const loginError = document.getElementById('login-error');
+        const registerError = document.getElementById('register-error');
+        const registerSuccess = document.getElementById('register-success');
+        
+        // Converter elements
+        const amountInput = document.getElementById('amount');
+        const fromCurrencySelect = document.getElementById('from-currency');
+        const toCurrencySelect = document.getElementById('to-currency');
+        const swapButton = document.getElementById('swap-btn');
+        const convertButton = document.getElementById('convert-btn');
+        const resultElement = document.getElementById('result');
+        const conversionTextElement = document.getElementById('conversion-text');
+        const timePeriods = document.querySelectorAll('.time-period');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userName = document.getElementById('user-name');
+        const userEmail = document.getElementById('user-email');
+        const userAvatar = document.getElementById('user-avatar');
+        
+        // Chart variables
+        let exchangeRateChart;
+        let currentPeriod = '7d';
+
+        // Demo accounts for testing
+        const demoAccounts = [
+            { email: 'user@example.com', password: 'demo123', name: 'Demo User' },
+            { email: 'test@test.com', password: 'test123', name: 'Test User' }
+        ];
+
+        // Show login form
+        function showLoginForm() {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            loginError.style.display = 'none';
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'none';
+        }
+        
+        // Show register form
+        function showRegisterForm() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginError.style.display = 'none';
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'none';
+        }
+        
+        // Validate login
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                loginError.textContent = 'Please enter both email and password';
+                loginError.style.display = 'block';
+                return;
+            }
+            
+            // Check against demo accounts
+            const account = demoAccounts.find(acc => acc.email === email && acc.password === password);
+            
+            if (account) {
+                // Store user info in localStorage
+                localStorage.setItem('user', JSON.stringify({
+                    name: account.name,
+                    email: account.email,
+                    loggedIn: true
+                }));
+                
+                // Show converter and hide login
+                showConverter();
+            } else {
+                loginError.textContent = 'Invalid email or password. Please try again.';
+                loginError.style.display = 'block';
+            }
+        }
+        
+        // Register new account
+        function register() {
+            const name = document.getElementById('fullname').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            if (!name || !email || !password || !confirmPassword) {
+                registerError.textContent = 'Please fill in all fields';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 6) {
+                registerError.textContent = 'Password must be at least 6 characters long';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                registerError.textContent = 'Passwords do not match';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            // Check if email already exists
+            if (demoAccounts.find(acc => acc.email === email)) {
+                registerError.textContent = 'An account with this email already exists';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            // In a real app, you would send registration data to a server
+            // For demo purposes, we'll just show success message
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'block';
+            
+            // Clear form
+            document.getElementById('fullname').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            
+            // Switch to login form after 2 seconds
+            setTimeout(showLoginForm, 2000);
+        }
+
+        // Show converter and hide login
+        function showConverter() {
+            loginContainer.style.display = 'none';
+            converterContainer.style.display = 'flex';
+            
+            // Populate user info
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                userName.textContent = user.name;
+                userEmail.textContent = user.email;
+                userAvatar.textContent = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+            }
+            
+            // Initialize converter
+            populateCurrencyDropdowns();
+            convertCurrency();
+        }
+
+        // Populate currency dropdowns
+        function populateCurrencyDropdowns() {
+            // Clear existing options
+            fromCurrencySelect.innerHTML = '';
+            toCurrencySelect.innerHTML = '';
+            
+            currencies.forEach(currency => {
+                const optionFrom = document.createElement('option');
+                optionFrom.value = currency.code;
+                optionFrom.textContent = `${currency.flag} ${currency.code} - ${currency.name}`;
+                
+                const optionTo = document.createElement('option');
+                optionTo.value = currency.code;
+                optionTo.textContent = `${currency.flag} ${currency.code} - ${currency.name}`;
+                
+                fromCurrencySelect.appendChild(optionFrom);
+                toCurrencySelect.appendChild(optionTo);
+            });
+            
+            // Set default values
+            fromCurrencySelect.value = 'USD';
+            toCurrencySelect.value = 'EUR';
+        }
+
+        // Generate historical data for the chart
+        function generateHistoricalData(period, fromCurrency, toCurrency) {
+            const dataPoints = [];
+            const labels = [];
+            
+            // Get base exchange rate
+            const fromRate = currencies.find(c => c.code === fromCurrency).rate;
+            const toRate = currencies.find(c => c.code === toCurrency).rate;
+            const baseRate = toRate / fromRate;
+            
+            // Determine number of data points based on period
+            let days;
+            switch(period) {
+                case '7d': days = 7; break;
+                case '1m': days = 30; break;
+                case '3m': days = 90; break;
+                case '1y': days = 365; break;
+                default: days = 7;
+            }
+            
+            // Generate data with some random variation to simulate market movements
+            for (let i = days; i >= 0; i--) {
+                // Add some volatility to simulate real market data
+                const volatility = 0.02; // 2% volatility
+                const randomChange = (Math.random() - 0.5) * 2 * volatility;
+                const rate = baseRate * (1 + randomChange);
+                
+                dataPoints.push(rate);
+                
+                // Create date labels
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                
+                if (period === '7d') {
+                    labels.push(date.toLocaleDateString('en-US', { weekday: 'short' }));
+                } else if (period === '1m') {
+                    labels.push(date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }));
+                } else if (period === '3m') {
+                    labels.push(date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }));
+                } else {
+                    labels.push(date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }));
+                }
+            }
+            
+            return { labels, dataPoints };
+        }
+
+        // Create or update the chart
+        function updateChart(period, fromCurrency, toCurrency) {
+            const ctx = document.getElementById('exchangeRateChart').getContext('2d');
+            const historicalData = generateHistoricalData(period, fromCurrency, toCurrency);
+            
+            // Calculate current exchange rate for comparison
+            const fromRate = currencies.find(c => c.code === fromCurrency).rate;
+            const toRate = currencies.find(c => c.code === toCurrency).rate;
+            const currentRate = toRate / fromRate;
+            
+            // Determine chart color based on trend
+            const firstRate = historicalData.dataPoints[0];
+            const lastRate = historicalData.dataPoints[historicalData.dataPoints.length - 1];
+            const isIncreasing = lastRate > firstRate;
+            const chartColor = isIncreasing ? 'rgba(46, 204, 113, 0.8)' : 'rgba(231, 76, 60, 0.8)';
+            const borderColor = isIncreasing ? 'rgba(46, 204, 113, 1)' : 'rgba(231, 76, 60, 1)';
+            
+            // Destroy existing chart if it exists
+            if (exchangeRateChart) {
+                exchangeRateChart.destroy();
+            }
+            
+            // Create new chart
+            exchangeRateChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: historicalData.labels,
+                    datasets: [{
+                        label: `${fromCurrency} to ${toCurrency}`,
+                        data: historicalData.dataPoints,
+                        backgroundColor: chartColor,
+                        borderColor: borderColor,
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: borderColor,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `1 ${fromCurrency} = ${context.parsed.y.toFixed(4)} ${toCurrency}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                callback: function(value) {
+                                    return value.toFixed(4);
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Convert currency
+        function convertCurrency() {
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount < 0) {
+                resultElement.textContent = '0.00';
+                conversionTextElement.textContent = 'Please enter a valid amount';
+                return;
+            }
+            
+            const fromCurrency = fromCurrencySelect.value;
+            const toCurrency = toCurrencySelect.value;
+            
+            const fromRate = currencies.find(c => c.code === fromCurrency).rate;
+            const toRate = currencies.find(c => c.code === toCurrency).rate;
+            
+            // Convert amount to USD first, then to target currency
+            const amountInUSD = amount / fromRate;
+            const convertedAmount = amountInUSD * toRate;
+            
+            // Format the result
+            resultElement.textContent = convertedAmount.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            conversionTextElement.textContent = `1 ${fromCurrency} = ${(toRate / fromRate).toFixed(4)} ${toCurrency}`;
+            
+            // Update the chart
+            updateChart(currentPeriod, fromCurrency, toCurrency);
+        }
+
+        // Swap currencies
+        function swapCurrencies() {
+            const fromValue = fromCurrencySelect.value;
+            const toValue = toCurrencySelect.value;
+            
+            fromCurrencySelect.value = toValue;
+            toCurrencySelect.value = fromValue;
+            
+            convertCurrency();
+        }
+
+        // Set active time period
+        function setActiveTimePeriod(period) {
+            timePeriods.forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            currentPeriod = period;
+            convertCurrency();
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('user');
+            converterContainer.style.display = 'none';
+            loginContainer.style.display = 'block';
+            showLoginForm();
+        }
+
+        // Event listeners for login
+        showRegisterLink.addEventListener('click', showRegisterForm);
+        showLoginLink.addEventListener('click', showLoginForm);
+        loginBtn.addEventListener('click', login);
+        registerBtn.addEventListener('click', register);
+
+        // Event listeners for converter
+        convertButton.addEventListener('click', convertCurrency);
+        swapButton.addEventListener('click', swapCurrencies);
+        amountInput.addEventListener('input', convertCurrency);
+        fromCurrencySelect.addEventListener('change', convertCurrency);
+        toCurrencySelect.addEventListener('change', convertCurrency);
+        logoutBtn.addEventListener('click', logout);
+        
+        timePeriods.forEach(period => {
+            period.addEventListener('click', function() {
+                setActiveTimePeriod(this.getAttribute('data-period'));
+            });
+        });
+
+        // Allow form submission with Enter key
+        document.getElementById('email').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+        
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+
+        // Check if user is already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user && user.loggedIn) {
+                showConverter();
+            }
+        });
+    </script>
+</body>
+</html>
